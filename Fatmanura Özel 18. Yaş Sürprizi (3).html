@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fatmanur'a Özel Sürpriz ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts Pixel Style & Romantic -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Fredoka:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #ffdeeb;
+            background-image: radial-gradient(#ffb6c1 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .pixel-font {
+            font-family: 'VT323', monospace;
+        }
+
+        .handwriting {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Kitap / Slayt Kartı */
+        .book-page {
+            background: #ffffff;
+            border: 4px solid #ff85a2;
+            box-shadow: 0 12px 0px #ffb3c6, 0 20px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 28px;
+            width: 100%;
+            max-width: 420px;
+            height: 620px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 24px;
+            position: relative;
+            user-select: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Mum Alevi Animasyonu */
+        .flame {
+            width: 20px;
+            height: 30px;
+            background: linear-gradient(to bottom, #ffea00, #ff6d00);
+            border-radius: 50% 50% 20% 20%;
+            margin: 0 auto;
+            animation: flicker 0.6s ease-in-out infinite alternate;
+            box-shadow: 0 0 20px #ffab00;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); opacity: 0.9; }
+            100% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+        }
+
+        /* Duman Animasyonu */
+        .smoke {
+            width: 8px;
+            height: 25px;
+            background: rgba(180, 180, 180, 0.6);
+            border-radius: 10px;
+            margin: 0 auto;
+            animation: rise 1.5s ease-out forwards;
+        }
+
+        @keyframes rise {
+            0% { opacity: 0.8; transform: translateY(0) scaleX(1); }
+            100% { opacity: 0; transform: translateY(-40px) scaleX(2.5); }
+        }
+
+        .btn-pixel {
+            background-color: #ff6584;
+            color: white;
+            border: 3px solid #d6336c;
+            box-shadow: 0 5px 0 #d6336c;
+            border-radius: 16px;
+            font-weight: 600;
+            transition: all 0.1s ease;
+        }
+
+        .btn-pixel:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #d6336c;
+        }
+
+        .heart-bg {
+            animation: heartPulse 1.5s infinite alternate;
+        }
+
+        @keyframes heartPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- KİTAP / SLAYT ALANI -->
+    <div class="book-page text-center relative overflow-hidden" id="slideCard">
+        
+        <!-- Üst Sayfa Sayacı -->
+        <div class="w-full flex justify-between items-center text-xs font-bold text-pink-400 border-b-2 border-pink-100 pb-2 mb-2">
+            <span><i class="fa-solid fa-heart text-pink-500"></i> FATMANUR'A ÖZEL</span>
+            <span id="pageIndicator" class="bg-pink-100 text-pink-600 px-3 py-1 rounded-full">1 / 7</span>
+        </div>
+
+        <!-- İÇERİK ALANI (JS ile Sayfalar Değişecek) -->
+        <div id="contentArea" class="w-full flex-grow flex flex-col items-center justify-center py-2">
+            <!-- Dinamik Sayfa İçeriği -->
+        </div>
+
+        <!-- İLERİ / GERİ BUTONLARI -->
+        <div class="w-full flex justify-between gap-3 pt-3 border-t-2 border-pink-100">
+            <button id="prevBtn" onclick="changeSlide(-1)" class="btn-pixel px-4 py-2 text-sm opacity-50 cursor-not-allowed" disabled>
+                <i class="fa-solid fa-arrow-left"></i> Geri
+            </button>
+            <button id="nextBtn" onclick="changeSlide(1)" class="btn-pixel flex-grow py-2 text-base flex items-center justify-center gap-2">
+                <span>Devam Et</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        let candleBlown = false;
+
+        const slides = [
+            // Sayfa 1: Giriş / Sürpriz Kapağı
+            {
+                render: () => `
+                    <div class="space-y-4 my-auto">
+                        <div class="w-24 h-24 bg-pink-100 rounded-full flex items-center justify-center mx-auto heart-bg border-4 border-pink-300">
+                            <i class="fa-solid fa-gift text-pink-500 text-5xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-pink-600">Fatmanur, Senin İçin Bir Sürpriz Var! ✨</h2>
+                        <p class="text-gray-500 text-sm px-4">
+                            27'sinde başlayan bu çok özel güne hazır mısın? 💖
+                        </p>
+                        <div class="bg-pink-50 border-2 border-dashed border-pink-300 rounded-xl p-3 text-xs text-pink-700 font-semibold inline-block">
+                            👆 Sayfayı çevirmek için "Devam Et"e tıkla!
+                        </div>
+                    </div>
+                `
+            },
+            // Sayfa 2: 18'ine Hoş Geldin Fatmanur!
+            {
+                render: () => {
+                    setTimeout(() => triggerConfetti(), 300);
+                    return `
+                        <div class="space-y-4 my-auto">
+                            <div class="text-6xl animate-bounce">🎉</div>
+                            <h1 class="text-3xl font-extrabold text-pink-600 leading-tight">
+                                18'ine Hoş Geldin Fatmanur! ✨
+                            </h1>
+                            <p class="text-gray-600 text-sm px-2">
+                                Bugün senin en parlak, en özel günün. Hayatının yepyeni bir sayfasına ilk adımı atıyorsun!
+                            </p>
+                            <div class="text-4xl">👑 ✨ 🎈</div>
+                        </div>
+                    `;
+                }
+            },
+            // Sayfa 3: Mum Üfleme Dilek Tutma
+            {
+                render: () => `
+                    <div class="space-y-5 my-auto w-full">
+                        <h3 class="text-xl font-bold text-pink-600">Dilek Tutma Zamanı! 🎂</h3>
+                        <p class="text-gray-500 text-xs">Muma dokun veya aşağıdaki butona basarak üfle!</p>
+                        
+                        <!-- Pasta ve Mum -->
+                        <div onclick="blowCandle()" class="cursor-pointer py-4 group">
+                            <div id="candleFlame" class="${candleBlown ? 'hidden' : ''}">
+                                <div class="flame"></div>
+                                <div class="w-1.5 h-3 bg-gray-700 mx-auto"></div>
+                            </div>
+                            <div id="candleSmoke" class="${candleBlown ? '' : 'hidden'}">
+                                <div class="smoke"></div>
+                                <div class="w-1.5 h-3 bg-gray-400 mx-auto"></div>
+                            </div>
+                            <!-- Mum Çubuğu -->
+                            <div class="w-6 h-16 bg-gradient-to-r from-pink-300 via-white to-pink-300 border-2 border-pink-400 mx-auto rounded-t-sm shadow-sm"></div>
+                            <!-- Pasta Tabanı -->
+                            <div class="w-40 h-16 bg-pink-200 border-4 border-pink-400 mx-auto rounded-2xl flex items-center justify-center shadow-md relative overflow-hidden">
+                                <div class="absolute top-0 w-full h-4 bg-white rounded-b-xl opacity-80"></div>
+                                <span class="text-2xl z-10">🍓 🍓 🍓</span>
+                            </div>
+                        </div>
+
+                        <button onclick="blowCandle()" id="blowBtn" class="bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold text-xs py-2 px-6 rounded-full border border-pink-300 transition">
+                            ${candleBlown ? 'Dileğin Kabul Oldu! ✨' : '💨 Muma Üfle / Tıkla'}
+                        </button>
+                    </div>
+                `
+            },
+            // Sayfa 4: Dileğin Kabul Olsun
+            {
+                render: () => `
+                    <div class="space-y-4 my-auto">
+                        <div class="text-5xl">🌟</div>
+                        <h2 class="text-2xl font-bold text-pink-600">Dileğin Kabul Olsun! ✨</h2>
+                        <p class="text-gray-600 text-sm px-3">
+                            Yeni yaşında dilediğin tüm güzellikler, tüm hayallerin birer birer gerçek olsun.
+                        </p>
+                        <div class="p-3 bg-pink-50 rounded-xl border border-pink-200 text-xs text-pink-500">
+                            Sen gülünce dünya çok daha tatlı bir yer oluyor... 🌸
+                        </div>
+                    </div>
+                `
+            },
+            // Sayfa 5: Mektup Zarfı
+            {
+                render: () => `
+                    <div class="space-y-4 my-auto">
+                        <div class="text-xs font-bold text-pink-400 tracking-widest uppercase">Sana Özel</div>
+                        <div class="w-32 h-24 bg-rose-200 border-4 border-rose-400 rounded-lg mx-auto flex items-center justify-center relative shadow-lg cursor-pointer transform hover:scale-105 transition" onclick="changeSlide(1)">
+                            <div class="text-rose-500 text-4xl"><i class="fa-solid fa-envelope"></i></div>
+                            <div class="absolute -top-2 -right-2 bg-pink-500 text-white w-7 h-7 rounded-full text-xs flex items-center justify-center border-2 border-white font-bold">1</div>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-700">Açılmayı Bekleyen Bir Mektup Var... 💌</h3>
+                        <p class="text-gray-400 text-xs">Mektubu okumak için sayfayı çevir!</p>
+                    </div>
+                `
+            },
+            // Sayfa 6: Mektup İçeriği (Özel ve Duygusal)
+            {
+                render: () => `
+                    <div class="w-full text-left bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 shadow-inner space-y-2.5 my-auto text-gray-700 text-xs md:text-sm leading-relaxed relative overflow-y-auto max-h-[420px]">
+                        <div class="text-right text-[10px] text-pink-400 font-bold">27'si Doğum Günü Özel</div>
+                        <h4 class="handwriting text-2xl text-pink-600 font-bold">Canım Fatmanur,</h4>
+                        
+                        <p>
+                            Bugün 18 yaşına adım atıyorsun! Zaman ne kadar hızlı geçiyor ama senin hayatıma kattığın o güzel hisler her geçen gün daha da derinleşiyor.
+                        </p>
+                        <p>
+                            Keşke bugün yanında olabilseydim, gözlerinin içine bakıp bu özel gününü beraber kutlayabilseydik... Mesafeler ne kadar uzak olursa olsun, kalbimin ve aklımın en güzel yerinde her an sen varsın. Gülüşünle, sesinle, varlığınla hayatımı o kadar güzelleştiriyorsun ki...
+                        </p>
+                        <p>
+                            Reşit olduğun bu yeni yaşında; içindeki çocuksu neşe ve gözlerindeki o güzel ışık hiç solmasın. Unutma, aramıza kaç kilometre girerse girsin ben her zaman senin yanındayım.
+                        </p>
+                        
+                        <div class="pt-1 text-right handwriting text-lg text-pink-700 font-bold">
+                            İyi ki doğdun, iyi ki varsın... ✨
+                        </div>
+                    </div>
+                `
+            },
+            // Sayfa 7: Kapanış / Mutlu Yaşlar
+            {
+                render: () => {
+                    setTimeout(() => triggerConfetti(), 300);
+                    return `
+                        <div class="space-y-4 my-auto">
+                            <div class="w-20 h-20 bg-pink-500 text-white rounded-full flex items-center justify-center text-3xl font-extrabold mx-auto shadow-lg border-4 border-white">
+                                18
+                            </div>
+                            <h2 class="text-2xl font-bold text-pink-600">İyi Ki Doğdun Fatmanur! 🥳</h2>
+                            <p class="text-gray-500 text-xs px-2">
+                                Yeni yaşında her günün bir öncekinden daha güzel geçsin.
+                            </p>
+                            <button onclick="restartBook()" class="text-xs text-pink-500 underline font-semibold pt-2">
+                                🔄 Baştan Tekrar İzle
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        ];
+
+        function renderSlide() {
+            const contentArea = document.getElementById('contentArea');
+            const pageIndicator = document.getElementById('pageIndicator');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // İçeriği Güncelle
+            contentArea.innerHTML = slides[currentSlide].render();
+            pageIndicator.innerText = `${currentSlide + 1} / ${slides.length}`;
+
+            // Buton Durumları
+            if (currentSlide === 0) {
+                prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                prevBtn.disabled = true;
+            } else {
+                prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                prevBtn.disabled = false;
+            }
+
+            if (currentSlide === slides.length - 1) {
+                nextBtn.innerHTML = `<span>Son</span> <i class="fa-solid fa-heart"></i>`;
+            } else {
+                nextBtn.innerHTML = `<span>Devam Et</span> <i class="fa-solid fa-arrow-right"></i>`;
+            }
+        }
+
+        function changeSlide(direction) {
+            if (currentSlide + direction >= 0 && currentSlide + direction < slides.length) {
+                currentSlide += direction;
+                renderSlide();
+            }
+        }
+
+        function blowCandle() {
+            if (candleBlown) return;
+            candleBlown = true;
+            
+            const flame = document.getElementById('candleFlame');
+            const smoke = document.getElementById('candleSmoke');
+            const btn = document.getElementById('blowBtn');
+
+            if (flame) flame.classList.add('hidden');
+            if (smoke) smoke.classList.remove('hidden');
+            if (btn) btn.innerText = 'Dileğin Kabul Oldu! ✨';
+
+            triggerConfetti();
+        }
+
+        function triggerConfetti() {
+            confetti({
+                particleCount: 80,
+                spread: 60,
+                origin: { y: 0.6 }
+            });
+        }
+
+        function restartBook() {
+            currentSlide = 0;
+            candleBlown = false;
+            renderSlide();
+        }
+
+        // İlk Yükleme
+        renderSlide();
+    </script>
+</body>
+</html>
